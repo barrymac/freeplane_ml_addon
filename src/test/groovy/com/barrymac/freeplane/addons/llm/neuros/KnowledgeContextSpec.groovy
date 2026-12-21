@@ -374,6 +374,49 @@ class KnowledgeContextSpec extends Specification {
         KnowledgeContext.scopeFromMountInfo(mounts, directory) == 'example-scope'
     }
 
+    def "a family-qualified edge-mount attachment name yields the scope segment"() {
+        given:
+        String mounts = '2230 36 0:106 / /mnt/neuros/software/freeplane-ml-addon rw,relatime ' +
+                '- 9p 127.0.0.1 rw,uname=plane:home-edge,aname=software/freeplane-ml-addon,' +
+                'access=client,msize=524288,trans=tcp,port=5690\n'
+        File directory = new File('/mnt/neuros/software/freeplane-ml-addon')
+
+        expect:
+        KnowledgeContext.scopeFromMountInfo(mounts, directory) == 'freeplane-ml-addon'
+    }
+
+    def "attachment name formats reduce to the declared scope identity"() {
+        expect:
+        KnowledgeContext.scopeFromAttachmentName(attachment) == scope
+
+        where:
+        attachment                          | scope
+        'example-scope'                     | 'example-scope'
+        'software/freeplane-ml-addon'       | 'freeplane-ml-addon'
+        'example-scope@tasks'               | 'example-scope'
+        'software/freeplane-ml-addon@tasks' | 'freeplane-ml-addon'
+        'software/'                         | null
+        '@tasks'                            | null
+        ''                                  | null
+        null                                | null
+    }
+
+    def "a family-qualified scope declaration never reaches the scope boundary raw"() {
+        given:
+        File surface = knowledgeSurface(new File(root, 'edge'), 'software/edge-scope')
+        File workspace = new File(root, 'workspace')
+        workspace.mkdirs()
+        Files.createSymbolicLink(new File(workspace, 'SOFTWARE_KNOWLEDGE').toPath(), surface.toPath())
+        File map = mapIn(workspace)
+
+        when:
+        def context = KnowledgeContext.discover(map)
+
+        then:
+        context.enabled
+        context.source.scope == 'edge-scope'
+    }
+
     def "a dangling knowledge link reports that the source is not ready"() {
         given:
         File workspace = new File(root, 'workspace')

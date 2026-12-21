@@ -205,7 +205,7 @@ class KnowledgeContext {
         if (status.isFile() && status.canRead()) {
             try {
                 def matcher = (status.getText('UTF-8') =~ /(?m)^scope:\s*(\S+)\s*$/)
-                if (matcher.find()) return matcher.group(1)
+                if (matcher.find()) return scopeFromAttachmentName(matcher.group(1))
             } catch (Exception ignored) {
                 // Fall through to the mount's declared attachment name.
             }
@@ -241,11 +241,27 @@ class KnowledgeContext {
                     bestLength = mountPoint.length()
                     String options = fields[separator + 3]
                     def matcher = (options =~ /(?:^|,)aname=([^,]+)/)
-                    bestScope = matcher.find() ? matcher.group(1) : null
+                    bestScope = matcher.find() ? scopeFromAttachmentName(matcher.group(1)) : null
                 }
             }
         }
         return bestScope
+    }
+
+    /**
+     * The scope identity inside a declared attachment name. The substrate
+     * declares attachments as 'scope', family-qualified 'family/scope' (edge
+     * mounts), and/or view-suffixed 'scope@view' (view re-mounts). The scope
+     * is the final path segment without the view suffix — parsing the declared
+     * format, never guessing a scope. Package-visible for deterministic tests.
+     */
+    static String scopeFromAttachmentName(String attachmentName) {
+        String name = (attachmentName ?: '').trim()
+        int viewSuffix = name.indexOf('@')
+        if (viewSuffix >= 0) name = name.substring(0, viewSuffix)
+        int familySeparator = name.lastIndexOf('/')
+        if (familySeparator >= 0) name = name.substring(familySeparator + 1)
+        return name ?: null
     }
 
     private static String unescapeMountPath(String value) {
