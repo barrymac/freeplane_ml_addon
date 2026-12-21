@@ -207,10 +207,30 @@ class KnowledgeContext {
                 def matcher = (status.getText('UTF-8') =~ /(?m)^scope:\s*(\S+)\s*$/)
                 if (matcher.find()) return scopeFromAttachmentName(matcher.group(1))
             } catch (Exception ignored) {
-                // Fall through to the mount's declared attachment name.
+                // Fall through to the substrate's own scope declaration.
             }
         }
+        // Prefer the substrate's declared scope over any transport artifact.
+        String declared = scopeFromByScope(surfaceRoot)
+        if (declared) return declared
+        // Last resort only: the mount's attachment name (transport-derived).
         return scopeFromMount(surfaceRoot)
+    }
+
+    /**
+     * The substrate's own scope declaration: a scoped surface lists exactly one
+     * scope under by-scope/. Never guesses among several (a global surface) —
+     * returns null so the caller falls back rather than widening scope.
+     * Package-visible for deterministic tests.
+     */
+    static String scopeFromByScope(File surfaceRoot) {
+        if (surfaceRoot == null) return null
+        File byScope = new File(surfaceRoot, 'by-scope')
+        if (!byScope.isDirectory() || !byScope.canRead()) return null
+        File[] entries = byScope.listFiles()
+        if (entries == null) return null
+        List<String> scopes = entries.findAll { it.isDirectory() }.collect { it.name }.sort()
+        return scopes.size() == 1 ? scopes[0] : null
     }
 
     /** Fallback while watcher-status is absent or not yet readable. */
