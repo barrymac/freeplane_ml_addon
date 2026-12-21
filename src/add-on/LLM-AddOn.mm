@@ -256,6 +256,7 @@
 <attribute NAME="addons.${name}.neurosPreviewPopup" VALUE="Preview neurOS Content"/>
 <attribute NAME="addons.${name}.neurosMesh" VALUE="Draw neurOS Relationships"/>
 <attribute NAME="addons.${name}.neurosDependency" VALUE="Draw Dependency DAG"/>
+<attribute NAME="addons.${name}.neurosBrainstorm" VALUE="Share Ideas (Brainstorm)"/>
 <attribute NAME="addons.${name}.neurosCodeAtlas" VALUE="Generate Code Atlas"/>
 <attribute NAME="addons.${name}.neurosContradictions" VALUE="Find neurOS Disagreements"/>
 <attribute NAME="addons.${name}.neurosPublishCheck" VALUE="Check Preview Before Publishing"/>
@@ -554,6 +555,18 @@
 <attribute NAME="execute_scripts_without_write_restriction" VALUE="false"/>
 <attribute NAME="execute_scripts_without_exec_restriction" VALUE="false"/>
 <attribute NAME="execute_scripts_without_network_restriction" VALUE="false"/>
+</node>
+<node TEXT="NeurosBrainstorm.groovy" ID="ID_NEUROS_BRAINSTORM" CREATED="1786920000015" MODIFIED="1786920000015">
+<attribute_layout NAME_WIDTH="202.49999 pt" VALUE_WIDTH="156.75 pt"/>
+<attribute NAME="menuTitleKey" VALUE="addons.${name}.neurosBrainstorm"/>
+<attribute NAME="menuLocation" VALUE="${addonsMenu}"/>
+<attribute NAME="executionMode" VALUE="on_single_node"/>
+<attribute NAME="keyboardShortcut" VALUE="control alt shift G"/>
+<attribute NAME="execute_scripts_without_asking" VALUE="true"/>
+<attribute NAME="execute_scripts_without_file_restriction" VALUE="true"/>
+<attribute NAME="execute_scripts_without_write_restriction" VALUE="false"/>
+<attribute NAME="execute_scripts_without_exec_restriction" VALUE="false"/>
+<attribute NAME="execute_scripts_without_network_restriction" VALUE="true"/>
 </node>
 <node TEXT="NeurosContradictions.groovy" ID="ID_NEUROS_CONTRADICTIONS" CREATED="1786920000008" MODIFIED="1786920000008">
 <attribute_layout NAME_WIDTH="202.49999 pt" VALUE_WIDTH="156.75 pt"/>
