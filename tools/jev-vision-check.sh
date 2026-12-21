@@ -15,7 +15,7 @@ MODEL="${2:-}"
 
 [ -f "$JAR" ] || { echo "missing $JAR (run ./gradlew jar)" >&2; exit 1; }
 [ -f "$IMAGE" ] || { echo "missing image: $IMAGE" >&2; exit 1; }
-FP_CORE="$(find "${FREEPLANE_HOME:-$HOME/bin/freeplane-1.12.11}" -name 'freeplaneviewer.jar' | head -1)"
+FP_CORE="$(find "${FREEPLANE_HOME:-$HOME/bin/freeplane-1.13.5}" -name 'freeplaneviewer.jar' | head -1)"
 
 JAVA_HOME="$JAVA_17" "$GROOVY" -cp "$JAR:$FP_CORE" -e '
 def J = Class.forName("com.barrymac.freeplane.addons.llm.judgement.Judgement")

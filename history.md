@@ -1,5 +1,9 @@
 # History
 
+## v0.9.41 — 2026-12-21
+- Fix the edge-mount scope crash: attachment names are family-qualified (aname=software/freeplane-ml-addon) and/or view-suffixed (@view); the scope boundary now receives the declared scope segment, never the raw qualifier. Regression specs include the exact live mountinfo line.
+- Build and deploy retargeted to Freeplane 1.13.5 (Java 21); gradle packageAddon runs headless via -DnonInteractive=true — the full gradle build is the rebuild-and-deploy path.
+
 ## v0.9.40 — 2026-11-19
 - Candidate confirmation UI (Ctrl+Alt+Shift+E): hollow candidates, merge/split/none, dry-run diff, decisions log as replay buffer.
 - Evidence independence by anchor/PJe/SHA; source-class granularity preserved; hard negatives unrepresentable as merges.

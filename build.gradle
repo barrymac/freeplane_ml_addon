@@ -10,7 +10,7 @@ plugins {
 
 apply plugin: 'org.freeplane.gradle-freeplane-plugin'
 
-def freeplaneVersion = "1.12.11"
+def freeplaneVersion = "1.13.5"
 def freeplaneBasePath = System.getenv('FREEPLANE_HOME') ?: "${System.getProperty('user.home')}/bin/freeplane-${freeplaneVersion}/"
 
 repositories {
@@ -86,6 +86,21 @@ freeplane {
     // packageAddon needs it to find installed add-ons (devtools).
     userDirectory = System.getenv('FREEPLANE_USER_DIR') ?: "${System.getProperty('user.home')}/.config/freeplane"
     addonSourceDirectory = 'src/add-on'
+    // The devtools release script skips its save/success dialogs in
+    // non-interactive mode, so packageAddon runs headless. The remaining
+    // flags mirror freeplane.sh's Java 21 launcher requirements.
+    jvmArgs = [
+            '-DnonInteractive=true',
+            '-Djava.security.manager=allow',
+            '-Dorg.osgi.framework.system.capabilities=osgi.ee;osgi.ee="JavaSE";version:List="1.8,15"',
+            '--add-exports', 'java.desktop/sun.awt=ALL-UNNAMED',
+            '--add-exports', 'java.desktop/sun.swing=ALL-UNNAMED',
+            '--add-exports', 'java.desktop/sun.awt.shell=ALL-UNNAMED',
+            '--add-opens', 'java.desktop/sun.awt.X11=ALL-UNNAMED',
+            '--add-opens', 'java.desktop/javax.swing.text.html=ALL-UNNAMED',
+            '--add-opens', 'java.desktop/com.apple.eawt=ALL-UNNAMED',
+            '--add-opens', 'java.desktop/com.apple.eawt.event=ALL-UNNAMED',
+    ]
 }
 
 processResources {

@@ -82,7 +82,7 @@ https://onticfabric.com/.
 
 ## Prerequisites
 
-- **Freeplane** 1.11.3 or newer. Tested with Freeplane 1.12.11.
+- **Freeplane** 1.11.3 or newer. Tested with Freeplane 1.13.5.
 - **Java** supported by your Freeplane installation (Java 17–23 for Freeplane 1.12.x).
 - **A chat provider account and API key** — either OpenRouter, or any
   OpenAI-compatible chat-completions endpoint you point the add-on at.

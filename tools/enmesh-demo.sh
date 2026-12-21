@@ -13,11 +13,11 @@ LAUNCH=1
 if [ "${1:-}" = "--no-launch" ]; then LAUNCH=0; shift; fi
 SCOPE="${1:-/mnt/neuros-9p-mss1/freeplane}"
 OUT_DIR="${2:-/tmp/enmesh-demo}"
-FREEPLANE_HOME="${FREEPLANE_HOME:-$HOME/bin/freeplane-1.12.11}"
-JAVA_23="${FREEPLANE_JAVA_HOME:-$HOME/.sdkman/candidates/java/23.0.2-oracle}"
+FREEPLANE_HOME="${FREEPLANE_HOME:-$HOME/bin/freeplane-1.13.5}"
+JAVA_21="${FREEPLANE_JAVA_HOME:-$HOME/.sdkman/candidates/java/21.0.7-tem}"
 
 [ -d "$SCOPE" ] || { echo "scope not found: $SCOPE" >&2; exit 1; }
-[ -x "$JAVA_23/bin/java" ] || { echo "Java 23 not found at $JAVA_23" >&2; exit 1; }
+[ -x "$JAVA_21/bin/java" ] || { echo "Java 23 not found at $JAVA_21" >&2; exit 1; }
 
 # Install the packaged add-on into the Freeplane profile so the demo runs the
 # build in this repo, not whatever was installed last time.
@@ -43,6 +43,6 @@ if [ "$LAUNCH" -eq 0 ]; then
 fi
 
 echo "launching Freeplane (Java 23) with $OUT_DIR/EnmeshDemo.mm"
-FREEPLANE_JAVA_HOME="$JAVA_23" nohup "$FREEPLANE_HOME/freeplane.sh" \
+FREEPLANE_JAVA_HOME="$JAVA_21" nohup "$FREEPLANE_HOME/freeplane.sh" \
   "$OUT_DIR/EnmeshDemo.mm" >"$OUT_DIR/freeplane.log" 2>&1 &
 echo "log: $OUT_DIR/freeplane.log"

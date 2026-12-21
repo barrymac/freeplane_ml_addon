@@ -4,27 +4,28 @@
 #   tools/headless-build.sh              # build + package only
 #   tools/headless-build.sh --install    # also install and restart Freeplane
 #
-# Always refreshes build/addon/lib (so the packaged jar is never stale), and
-# uses the repo-root package as the template (prepareAddonSource's Sync deletes
-# build/addon's own copy).
+# The full gradle build is the path: compile, tests, add-on script compilation
+# against the real Freeplane installation, then packageAddon. The devtools
+# release script runs with -DnonInteractive=true (build.gradle), so packaging
+# needs no GUI dialogs.
 set -euo pipefail
 REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
-JAVA_17="${JAVA_17_HOME:-$HOME/.sdkman/candidates/java/17.0.13-tem}"
+JAVA_21="${FREEPLANE_JAVA_HOME:-${JAVA_21_HOME:-$HOME/.sdkman/candidates/java/21.0.7-tem}}"
+export FREEPLANE_HOME="${FREEPLANE_HOME:-$HOME/bin/freeplane-1.13.5}"
 
-# 1. Compile and refresh the add-on's lib directory.
-JAVA_HOME="$JAVA_17" "$REPO_ROOT/gradlew" jar prepareAddonSource --console=plain
+VERSION="$(sed -n 's/^version=//p' "$REPO_ROOT/version.properties")"
+[ -n "$VERSION" ] || { echo "version.properties has no version" >&2; exit 1; }
 
-# 2. Package from sources, using the repo-root template (always present).
-TEMPLATE="$REPO_ROOT/LLM-AddOn-v0.9.40.addon.mm"
-[ -f "$TEMPLATE" ] || TEMPLATE="$(ls -t "$REPO_ROOT"/build/addon/LLM-AddOn-*.addon.mm | head -1)"
-python3 "$REPO_ROOT/tools/package-addon.py" "$TEMPLATE" \
-  "$REPO_ROOT/build/addon/LLM-AddOn-v0.9.40.addon.mm"
+# 1. Full build: compile, test, compileAddonScripts, packageAddon (headless).
+JAVA_HOME="$JAVA_21" "$REPO_ROOT/gradlew" build packageAddon --console=plain
 
-# 3. Keep a root copy for the next iteration's template and for release uploads.
-cp "$REPO_ROOT/build/addon/LLM-AddOn-v0.9.40.addon.mm" "$REPO_ROOT/"
+# 2. Keep a root copy for release uploads and as the next structural template.
+PACKAGE="$REPO_ROOT/build/addon/LLM-AddOn-${VERSION}.addon.mm"
+[ -f "$PACKAGE" ] || { echo "packageAddon did not produce $PACKAGE" >&2; exit 1; }
+cp "$PACKAGE" "$REPO_ROOT/"
 
 if [ "${1:-}" = "--install" ]; then
-  "$REPO_ROOT/tools/install-and-restart.sh" "$REPO_ROOT/build/addon/LLM-AddOn-v0.9.40.addon.mm"
+  "$REPO_ROOT/tools/install-and-restart.sh" "$PACKAGE"
 else
   echo "headless build complete (use --install to install and restart)"
 fi
