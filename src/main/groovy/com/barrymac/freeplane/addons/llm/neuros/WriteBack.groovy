@@ -45,6 +45,22 @@ class WriteBack {
         return outcome
     }
 
+    /**
+     * Best-effort: post attested decisions to the shared council ledger so they
+     * join the one cross-surface audit trail. Never throws and never blocks the
+     * local write; returns the number successfully posted (0 when unconfigured).
+     */
+    static int postLedger(List<ConfirmCandidate> candidates, String seamUrl,
+                          String scope, String ontology, String attestedBy) {
+        if (!seamUrl?.trim() || !scope || !ontology) return 0
+        int posted = 0
+        candidates.findAll { ConfirmationPlan.isWritable(it) }.each { candidate ->
+            Map body = LedgerClient.decisionBody(candidate, scope, ontology, attestedBy)
+            if (LedgerClient.postDecision(seamUrl, body)) posted++
+        }
+        return posted
+    }
+
     static File cardFile(File workspace, ConfirmCandidate candidate) {
         String uuid = UUID.randomUUID().toString()
         String slug = candidate.canonical.toLowerCase()
