@@ -1,0 +1,69 @@
+{
+  "$comment": "Golden law corpus — transport-neutral fixtures shared by the council node:test runner AND the freeplane_ml_addon Spock runner (card f4341bc3). Pure JSON, no HTTP/mount assumptions. Encodes laws L1-L5 as data; the inline atlas-mindmap suite covers the rest. Case ids are stable across both runners.",
+  "ontology": "sys:corpus-v1",
+  "scope": "corpus",
+  "cases": [
+    {
+      "id": "L1-identity-over-title",
+      "law": "L1",
+      "description": "A machine store name with a UUID prefix derives a clean human title; the node stays keyed by canonicalId.",
+      "prettyTitle": { "input": "cards/9157982e-8063-42f5-ae1d-228191cba5dc-thread-atlas-contract.card.md", "output": "Thread atlas contract" },
+      "records": [
+        { "id": "rec-l1", "name": "cards/9157982e-8063-42f5-ae1d-228191cba5dc-thread-atlas-contract.card.md", "primitiveType": "card", "contentStatus": "OK", "content": "# Thread Atlas Contract\n" }
+      ],
+      "expect": { "titles": ["Thread Atlas Contract"], "canonicalIds": ["rec-l1"] }
+    },
+    {
+      "id": "L2-resolved",
+      "law": "L2",
+      "description": "A references marker to an existing canonicalId resolves RESOLVED.",
+      "records": [
+        { "id": "rec-root", "name": "Root", "primitiveType": "note", "contentStatus": "OK", "content": "# Root\n[[references:rec-target]]\n" },
+        { "id": "rec-target", "name": "Target", "primitiveType": "note", "contentStatus": "OK", "content": "# Target\n" }
+      ],
+      "expect": { "resolutions": [{ "resolution": "RESOLVED", "minCount": 1 }] }
+    },
+    {
+      "id": "L2-ambiguous",
+      "law": "L2",
+      "description": "A references marker to a label shared by two records resolves AMBIGUOUS with candidates, never a silent winner.",
+      "records": [
+        { "id": "rec-root", "name": "Root", "primitiveType": "note", "contentStatus": "OK", "content": "# Root\n[[references:Shared Label]]\n" },
+        { "id": "rec-a", "name": "Shared Label", "primitiveType": "note", "contentStatus": "OK", "content": "# Shared Label\n" },
+        { "id": "rec-b", "name": "Shared Label", "primitiveType": "note", "contentStatus": "OK", "content": "# Shared Label\n" }
+      ],
+      "expect": { "resolutions": [{ "resolution": "AMBIGUOUS", "minCount": 1 }] }
+    },
+    {
+      "id": "L2-gap",
+      "law": "L2",
+      "description": "A references marker to a missing target resolves GAP and raises a missing-target gap.",
+      "records": [
+        { "id": "rec-root", "name": "Root", "primitiveType": "note", "contentStatus": "OK", "content": "# Root\n[[references:Missing Thing]]\n" }
+      ],
+      "expect": { "resolutions": [{ "resolution": "GAP", "minCount": 1 }], "gapKinds": ["missing-target"] }
+    },
+    {
+      "id": "L4-truncation",
+      "law": "L4",
+      "description": "When totalRecalled exceeds maxNodes the map reports truncated=true loudly.",
+      "totalRecalled": 5,
+      "caps": { "maxNodes": 2 },
+      "records": [
+        { "id": "rec-1", "name": "One", "primitiveType": "note", "contentStatus": "OK", "content": "# One\n" },
+        { "id": "rec-2", "name": "Two", "primitiveType": "note", "contentStatus": "OK", "content": "# Two\n" },
+        { "id": "rec-3", "name": "Three", "primitiveType": "note", "contentStatus": "OK", "content": "# Three\n" }
+      ],
+      "expect": { "truncated": true }
+    },
+    {
+      "id": "L5-degraded-content",
+      "law": "L5",
+      "description": "A record whose content is unavailable raises a content-unavailable gap; degradation is never hidden as empty.",
+      "records": [
+        { "id": "rec-deg", "name": "Degraded", "primitiveType": "note", "contentStatus": "DEGRADED", "statusDetail": "upstream read failed", "content": "" }
+      ],
+      "expect": { "gapKinds": ["content-unavailable"] }
+    }
+  ]
+}
