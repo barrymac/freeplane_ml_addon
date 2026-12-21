@@ -118,6 +118,17 @@ class NeurosConfirmAction {
                             message << '\nIngestion pending — the substrate will pick it up via inotify.'
                         }
                     }
+                    // Best-effort: join the shared cross-surface audit trail. The
+                    // local write above always stands; a ledger failure never blocks it.
+                    String seamUrl = ConfigKeys.read(LedgerClient.LEDGER_URL_KEY, '')
+                    String ontology = LedgerClient.ontologyFromHandshake(context.source.path(''))
+                    if (seamUrl?.trim() && ontology && outcome.written) {
+                        int posted = WriteBack.postLedger([candidate], seamUrl,
+                                context.source.scope, ontology, attestedBy?.trim())
+                        message << (posted > 0 ?
+                                "\nLedger: ${posted} decision(s) posted to the shared audit trail (freeplane)." :
+                                '\nLedger: post skipped (offline or refused) — local write stands.')
+                    }
                 } catch (Exception problem) {
                     message << '\n\nWrite-back failed: ' << problem.message
                     LogUtils.severe("Write-back failed: ${problem.message}", problem)
