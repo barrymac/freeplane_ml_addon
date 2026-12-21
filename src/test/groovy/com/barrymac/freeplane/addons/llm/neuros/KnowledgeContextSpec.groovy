@@ -432,4 +432,47 @@ class KnowledgeContextSpec extends Specification {
         !context.enabled
         context.reason.contains('not ready')
     }
+
+    def "the substrate by-scope declaration supplies a single scope"() {
+        given:
+        File surface = new File(root, 'surface')
+        new File(surface, 'by-scope/declared-scope').mkdirs()
+
+        expect:
+        KnowledgeContext.scopeFromByScope(surface) == 'declared-scope'
+    }
+
+    def "the substrate by-scope declaration never guesses among several scopes"() {
+        given:
+        File surface = new File(root, 'surface')
+        new File(surface, 'by-scope/first').mkdirs()
+        new File(surface, 'by-scope/second').mkdirs()
+
+        expect:
+        KnowledgeContext.scopeFromByScope(surface) == null
+    }
+
+    def "an absent by-scope surface yields no declared scope"() {
+        expect:
+        KnowledgeContext.scopeFromByScope(new File(root, 'missing')) == null
+        KnowledgeContext.scopeFromByScope(null) == null
+    }
+
+    def "a declared by-scope scope wins when watcher-status carries no scope"() {
+        given:
+        File surface = new File(root, 'edge-surface')
+        surface.mkdirs()
+        new File(surface, 'README.cartridge').text = '# cartridge\n'
+        new File(surface, 'by-query').mkdirs()
+        new File(surface, 'watcher-status').text = 'status: DISABLED\nscope: \n'
+        new File(surface, 'by-scope/declared-scope').mkdirs()
+        File map = mapIn(surface)
+
+        when:
+        def context = KnowledgeContext.discover(map)
+
+        then:
+        context.enabled
+        context.source.scope == 'declared-scope'
+    }
 }
